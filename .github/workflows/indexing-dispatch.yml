@@ -1,0 +1,20 @@
+name: Euro48 Google indexing
+
+on:
+  schedule:
+    - cron: "17 6,12,18 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send new and expired job URLs to Google Indexing API
+        run: |
+          status=$(curl -s -m 90 -o response.json -w "%{http_code}" -X POST \
+            "https://euro48.com/api/indexing/dispatch" \
+            -H "Authorization: Bearer ${{ secrets.WORKER_SECRET }}")
+          echo "== indexing dispatch: HTTP $status =="
+          cat response.json
+          echo
+          if [ "$status" != "200" ]; then exit 1; fi
